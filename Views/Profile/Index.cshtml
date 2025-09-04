@@ -1,0 +1,125 @@
+﻿@model HPCAA.ViewModels.ProfileViewModel
+
+<div class="container mt-2 mb-1" style="max-width: 720px;">
+    <h2 class="mb-4 text-center fw-bold text-primary">Your Profile</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-lg mx-auto mb-4" style="border-radius: 1rem;">
+        <div class="card-body p-5 text-center">
+            @if (!string.IsNullOrEmpty(Model.ProfilePicUrl))
+            {
+                <img src="@Model.ProfilePicUrl" alt="Profile Picture"
+                     class="rounded-circle border border-3 border-primary mb-3"
+                     style="width: 160px; height: 160px; object-fit: cover; box-shadow: 0 4px 8px rgba(0,0,0,0.1);" />
+            }
+            else
+            {
+                <div class="bg-secondary rounded-circle d-flex justify-content-center align-items-center mx-auto mb-3"
+                     style="width: 160px; height: 160px; color: white; font-weight: 700; font-size: 1.2rem;">
+                    No Image
+                </div>
+            }
+            <h3 class="fw-semibold">@Model.FullName</h3>
+            <p class="text-muted fst-italic mb-0">
+                @(string.IsNullOrWhiteSpace(Model.Profession) ? "Profession not provided" : Model.Profession)
+            </p>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm mx-auto mb-4">
+        <div class="card-body">
+            <h5 class="text-primary mb-3">Contact Information</h5>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span><strong>Email:</strong></span>
+                    <span>@(string.IsNullOrEmpty(Model.ContactEmail) ? Html.Raw("<em>Not provided</em>") : Model.ContactEmail)</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span><strong>Phone:</strong></span>
+                    <span>@(string.IsNullOrEmpty(Model.PhoneNumber) ? Html.Raw("<em>Not provided</em>") : Model.PhoneNumber)</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span><strong>Location:</strong></span>
+                    <span>@(string.IsNullOrEmpty(Model.Location) ? Html.Raw("<em>Not provided</em>") : Model.Location)</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mx-auto mb-4">
+        <div class="card-body">
+            <h5 class="text-primary mb-3">Education</h5>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span><strong>School:</strong></span>
+                    <span>@(string.IsNullOrEmpty(Model.SchoolName) ? Html.Raw("<em>Not provided</em>") : Model.SchoolName)</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span><strong>College:</strong></span>
+                    <span>@(string.IsNullOrEmpty(Model.CollegeName) ? Html.Raw("<em>Not provided</em>") : Model.CollegeName)</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span><strong>Batch:</strong></span>
+                    <span>@(string.IsNullOrEmpty(Model.CollegeBatch) ? Html.Raw("<em>Not provided</em>") : Model.CollegeBatch)</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span><strong>University:</strong></span>
+                    <span>@(string.IsNullOrEmpty(Model.UniversityName) ? Html.Raw("<em>Not provided</em>") : Model.UniversityName)</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mx-auto mb-4 text-center">
+        <div class="card-body">
+            <h5 class="text-primary mb-3">Social Links</h5>
+            <div class="d-flex gap-4 justify-content-center fs-4">
+                @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl))
+                {
+                    <a href="@Model.LinkedInUrl" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-primary" title="LinkedIn">
+                        <i class="bi bi-linkedin"></i>
+                    </a>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.FacebookUrl))
+                {
+                    <a href="@Model.FacebookUrl" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-primary" title="Facebook">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.TwitterUrl))
+                {
+                    <a href="@Model.TwitterUrl" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-primary" title="Twitter">
+                        <i class="bi bi-twitter"></i>
+                    </a>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.InstagramUrl))
+                {
+                    <a href="@Model.InstagramUrl" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-primary" title="Instagram">
+                        <i class="bi bi-instagram"></i>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mx-auto mb-5">
+        <div class="card-body">
+            <h5 class="text-primary mb-3">About</h5>
+            <p>@Html.Raw(Model.AboutMe?.Replace("\n", "<br />") ?? "<em>No information provided.</em>")</p>
+            <p><strong>Personal Bio:</strong><br />@Html.Raw(Model.PersonalBio?.Replace("\n", "<br />") ?? "<em>No information provided.</em>")</p>
+            <p><strong>Professional Interests:</strong><br />@Html.Raw(Model.ProfessionalInterests?.Replace("\n", "<br />") ?? "<em>No information provided.</em>")</p>
+        </div>
+    </div>
+
+    <div class="text-center mb-5">
+        <a asp-action="Edit" class="btn btn-lg btn-outline-primary px-5">Edit Profile</a>
+    </div>
+</div>

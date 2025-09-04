@@ -1,0 +1,44 @@
+﻿@model IEnumerable<HPCAA.Models.Event>
+
+@{
+    ViewData["Title"] = "Events";
+}
+
+<h2>Events</h2>
+
+<a asp-action="CreateEvent" class="btn btn-success mb-3">Add New Event</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Date</th>
+            <th>Location</th>
+            <th>Image</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var ev in Model)
+        {
+            <tr>
+                <td>@ev.Title</td>
+                <td>@ev.Date.ToString("yyyy-MM-dd")</td>
+                <td>@ev.Location</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(ev.ImageUrl))
+                    {
+                        <img src="@ev.ImageUrl" alt="Event Image" style="height:60px;" />
+                    }
+                </td>
+                <td>@ev.Description</td>
+                <td>
+                    <a asp-action="EditEvent" asp-route-id="@ev.Id" class="btn btn-primary btn-sm">Edit</a>
+                    <a asp-action="DeleteEvent" asp-route-id="@ev.Id" class="btn btn-danger btn-sm"
+                       onclick="return confirm('Are you sure you want to delete this event?');">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

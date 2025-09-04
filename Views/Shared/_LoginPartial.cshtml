@@ -1,0 +1,36 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using HPCAA.Models
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+
+<div class="d-flex align-items-center">
+
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <form class="d-flex me-3" asp-controller="Notices" asp-action="Search" method="get" role="search">
+            <input class="form-control form-control-sm me-2" type="search" name="query" placeholder="Search notices..." aria-label="Search notices" />
+            <button class="btn btn-outline-primary btn-sm" type="submit">
+                <i class="bi bi-search"></i>
+            </button>
+        </form>
+
+        var user = await UserManager.GetUserAsync(User);
+        <ul class="navbar-nav me-3">
+            <li class="nav-item">
+                <span class="nav-link text-white">Welcome, @user?.Name</span>
+            </li>
+        </ul>
+    }
+    else
+    {
+        <ul class="navbar-nav me-3">
+            <li class="nav-item">
+                <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Register</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Login</a>
+            </li>
+        </ul>
+    }
+
+</div>

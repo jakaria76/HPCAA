@@ -1,0 +1,120 @@
+﻿@model IEnumerable<HPCAA.Models.GalleryPhoto>
+
+@{
+    ViewData["Title"] = "Gallery";
+}
+
+<h2 class="mb-4 text-center text-primary fw-bold">Gallery</h2>
+
+<!-- Filter buttons -->
+<div class="text-center mb-4">
+    <button class="btn btn-outline-primary mx-1 filter-btn active" data-filter="all">All</button>
+    <button class="btn btn-outline-primary mx-1 filter-btn" data-filter="events">Events</button>
+    <button class="btn btn-outline-primary mx-1 filter-btn" data-filter="meetings">Meetings</button>
+    <button class="btn btn-outline-primary mx-1 filter-btn" data-filter="cultural">Cultural</button>
+</div>
+
+<!-- Photo grid -->
+<div class="row g-3" id="galleryGrid">
+    @if (!Model.Any())
+    {
+        <p class="text-center text-muted fs-5">No photos available.</p>
+    }
+    else
+    {
+        @foreach (var photo in Model)
+        {
+            <div class="col-6 col-md-4 col-lg-3 gallery-item" data-category="@photo.Category.ToLower()">
+                <div class="gallery-card position-relative overflow-hidden rounded shadow-sm">
+                    <img src="@photo.ImageUrl" alt="@photo.Title" class="img-fluid w-100 gallery-img"
+                         data-bs-toggle="modal" data-bs-target="#photoModal" data-photo="@photo.ImageUrl" />
+                    <div class="gallery-title text-center mt-2 fw-semibold">@photo.Title</div>
+                    <div class="gallery-category text-center text-muted" style="font-size:0.85rem;">
+                        @(!string.IsNullOrEmpty(photo.Category) ? photo.Category : "Uncategorized")
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<!-- Modal for photo preview -->
+<div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-body p-0">
+                <img src="" alt="Photo Preview" id="modalImage" class="img-fluid w-100 rounded" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Filter buttons click
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const filter = btn.getAttribute('data-filter');
+                document.querySelectorAll('.gallery-item').forEach(item => {
+                    if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                        item.style.display = '';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Modal image preview
+        const photoModal = document.getElementById('photoModal');
+        const modalImage = document.getElementById('modalImage');
+
+        photoModal.addEventListener('show.bs.modal', event => {
+            const img = event.relatedTarget;
+            const src = img.getAttribute('data-photo');
+            modalImage.src = src;
+            modalImage.alt = img.alt;
+        });
+    </script>
+}
+
+<style>
+    .gallery-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        cursor: pointer;
+    }
+
+        .gallery-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+    .gallery-img {
+        border-radius: 0.5rem;
+        object-fit: cover;
+        height: 180px;
+    }
+
+    .gallery-title {
+        font-size: 0.95rem;
+        color: #333;
+    }
+
+    .gallery-category {
+        margin-top: 2px;
+        font-style: italic;
+        color: #6c757d; /* Bootstrap muted color */
+    }
+
+    .filter-btn.active {
+        background-color: #0d6efd;
+        color: #fff;
+        border-color: #0d6efd;
+    }
+</style>

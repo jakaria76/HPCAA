@@ -1,0 +1,33 @@
+﻿@model IEnumerable<HPCAA.Models.FAQ>
+
+@{
+    ViewData["Title"] = "FAQs";
+}
+
+<h2>FAQs</h2>
+
+<a asp-action="CreateFAQ" class="btn btn-success mb-3">Add New FAQ</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Question</th>
+            <th>Answer</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var faq in Model)
+        {
+            <tr>
+                <td>@faq.Question</td>
+                <td>@faq.Answer</td>
+                <td>
+                    <a asp-action="EditFAQ" asp-route-id="@faq.Id" class="btn btn-primary btn-sm">Edit</a>
+                    <a asp-action="DeleteFAQ" asp-route-id="@faq.Id" class="btn btn-danger btn-sm"
+                       onclick="return confirm('Are you sure you want to delete this FAQ?');">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,55 @@
+﻿@using HPCAA.ViewModels
+@model LoginVM
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<!-- Background slideshow container -->
+<div class="background-slideshow"></div>
+
+<!-- Login form container -->
+<div class="auth-wrapper">
+    <div class="col-md-4">
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <h3 class="text-primary fw-bold">Welcome Back</h3>
+                    <p class="text-muted">Please login to your account</p>
+                </div>
+
+                <form asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control rounded-3" type="email" placeholder="Enter your email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold"></label>
+                        <input asp-for="Password" class="form-control rounded-3" type="password" placeholder="Enter your password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label">
+                            @Html.DisplayNameFor(a => a.RememberMe)
+                        </label>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <a asp-action="Register" class="text-decoration-none">Don't have an account?</a>
+                        <input type="submit" value="Login" class="btn btn-primary px-4 rounded-3" />
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

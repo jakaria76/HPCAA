@@ -1,0 +1,59 @@
+﻿@model IEnumerable<HPCAA.Models.Notice>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+
+<div class="container mt-5 mb-5" style="max-width: 720px;">
+    <h2 class="mb-5 text-center display-5 fw-bold text-primary">📢 Notices & Announcements</h2>
+
+    @if (!Model.Any())
+    {
+        <p class="text-center text-muted fs-5">No notices available.</p>
+    }
+    else
+    {
+        foreach (var notice in Model)
+        {
+            <div class="card mb-4 shadow-sm notice-card rounded-3 border-light">
+                <div class="card-header d-flex align-items-center justify-content-between bg-primary text-white rounded-top-3 py-2 px-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-megaphone-fill fs-5"></i>
+                        <span class="fw-semibold">@notice.Title</span>
+                    </div>
+                    <span class="badge bg-light text-primary fw-semibold">
+                        <i class="bi bi-calendar-event-fill me-1"></i>
+                        @notice.Date.ToString("MMM dd, yyyy")
+                    </span>
+                </div>
+                <div class="card-body px-3 py-2">
+                    <p class="card-text text-dark">@notice.Summary</p>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<style>
+    /* Card hover effect */
+    .notice-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        cursor: default;
+    }
+
+        .notice-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+    .card-text {
+        line-height: 1.5;
+    }
+
+    .rounded-3 {
+        border-radius: 0.75rem !important;
+    }
+
+    .rounded-top-3 {
+        border-top-left-radius: 0.75rem !important;
+        border-top-right-radius: 0.75rem !important;
+    }
+</style>

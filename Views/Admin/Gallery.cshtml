@@ -1,0 +1,41 @@
+﻿@model IEnumerable<HPCAA.Models.GalleryPhoto>
+
+@{
+    ViewData["Title"] = "Gallery Photos";
+}
+
+<h2>Gallery Photos</h2>
+
+<a asp-action="CreateGalleryPhoto" class="btn btn-success mb-3">Add New Photo</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Image</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var photo in Model)
+        {
+            <tr>
+                <td>@photo.Title</td>
+                <td>@(string.IsNullOrEmpty(photo.Category) ? "Not specified" : photo.Category)</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(photo.ImageUrl))
+                    {
+                        <img src="@photo.ImageUrl" alt="Gallery Photo" style="height:60px;" />
+                    }
+                </td>
+                <td>
+                    <a asp-action="EditGalleryPhoto" asp-route-id="@photo.Id" class="btn btn-primary btn-sm">Edit</a>
+                    <a asp-action="DeleteGalleryPhoto" asp-route-id="@photo.Id" class="btn btn-danger btn-sm"
+                       onclick="return confirm('Are you sure you want to delete this photo?');">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+

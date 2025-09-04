@@ -1,0 +1,137 @@
+﻿@model HPCAA.ViewModels.ProfileViewModel
+
+<div class="container my-5" style="max-width: 720px;">
+    <h2 class="mb-4 text-center fw-bold text-primary">Edit Profile</h2>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="card shadow-sm mb-4 p-4">
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Profession" class="form-label"></label>
+                <input asp-for="Profession" class="form-control" />
+                <span asp-validation-for="Profession" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Location" class="form-label"></label>
+                <input asp-for="Location" class="form-control" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ContactEmail" class="form-label"></label>
+                <input asp-for="ContactEmail" class="form-control" />
+                <span asp-validation-for="ContactEmail" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Profile Picture</label><br />
+                @if (!string.IsNullOrEmpty(Model.ProfilePicUrl))
+                {
+                    <img src="@Model.ProfilePicUrl" alt="Profile Picture" class="rounded-circle mb-3" style="width:120px; height:120px; object-fit:cover;" />
+                }
+                <input type="file" name="ProfileImage" accept="image/*" class="form-control" />
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4 p-4">
+            <h5 class="mb-3 text-primary">Education</h5>
+
+            <div class="mb-3">
+                <label asp-for="SchoolName" class="form-label"></label>
+                <input asp-for="SchoolName" class="form-control" />
+                <span asp-validation-for="SchoolName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CollegeName" class="form-label"></label>
+                <input asp-for="CollegeName" class="form-control" />
+                <span asp-validation-for="CollegeName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CollegeBatch" class="form-label"></label>
+                <input asp-for="CollegeBatch" class="form-control" />
+                <span asp-validation-for="CollegeBatch" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="UniversityName" class="form-label"></label>
+                <input asp-for="UniversityName" class="form-control" />
+                <span asp-validation-for="UniversityName" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4 p-4">
+            <h5 class="mb-3 text-primary">Social Links</h5>
+
+            <div class="mb-3">
+                <label asp-for="LinkedInUrl" class="form-label"></label>
+                <input asp-for="LinkedInUrl" class="form-control" />
+                <span asp-validation-for="LinkedInUrl" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FacebookUrl" class="form-label"></label>
+                <input asp-for="FacebookUrl" class="form-control" />
+                <span asp-validation-for="FacebookUrl" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TwitterUrl" class="form-label"></label>
+                <input asp-for="TwitterUrl" class="form-control" />
+                <span asp-validation-for="TwitterUrl" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="InstagramUrl" class="form-label"></label>
+                <input asp-for="InstagramUrl" class="form-control" />
+                <span asp-validation-for="InstagramUrl" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4 p-4">
+            <h5 class="mb-3 text-primary">About You</h5>
+
+            <div class="mb-3">
+                <label asp-for="AboutMe" class="form-label"></label>
+                <textarea asp-for="AboutMe" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="AboutMe" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PersonalBio" class="form-label"></label>
+                <textarea asp-for="PersonalBio" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="PersonalBio" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ProfessionalInterests" class="form-label"></label>
+                <textarea asp-for="ProfessionalInterests" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="ProfessionalInterests" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-3 mb-5">
+            <button type="submit" class="btn btn-success btn-lg px-5">Save</button>
+            <a asp-action="Index" class="btn btn-secondary btn-lg px-5">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @(await Html.PartialAsync("_ValidationScriptsPartial"))
+}

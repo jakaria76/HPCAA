@@ -1,0 +1,86 @@
+﻿@model HPCAA.Models.Event
+
+@{
+    ViewData["Title"] = Model?.Title ?? "Event Details";
+}
+
+<div class="container my-5">
+
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a asp-controller="Events" asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Events
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Event Image -->
+        <div class="col-md-6">
+            <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? Url.Content("~/images/default-event.png") : Model.ImageUrl)"
+                 class="img-fluid rounded shadow"
+                 alt="@Model.Title" />
+        </div>
+
+        <!-- Event Details -->
+        <div class="col-md-6">
+            <h2 class="fw-bold mb-3">@Model.Title</h2>
+
+            <p class="text-muted mb-2">
+                <i class="bi bi-calendar-event me-2"></i>
+                @Model.Date.ToString("MMMM dd, yyyy")
+            </p>
+            <p class="text-muted mb-3">
+                <i class="bi bi-geo-alt me-2"></i>
+                @Model.Location
+            </p>
+
+            @if (!string.IsNullOrEmpty(Model.Description))
+            {
+                <div class="mb-4">
+                    <h5>Description</h5>
+                    <p>@Model.Description</p>
+                </div>
+            }
+
+            <!-- Social Share -->
+            <div class="mt-4">
+                <h5>Share this event:</h5>
+                <a href="https://www.facebook.com/sharer/sharer.php?u=@Url.Action("Details", "Events", new { id = Model.Id }, Context.Request.Scheme)"
+                   target="_blank" class="text-decoration-none me-3 fs-4 text-primary">
+                    <i class="bi bi-facebook"></i>
+                </a>
+                <a href="https://twitter.com/intent/tweet?url=@Url.Action("Details", "Events", new { id = Model.Id }, Context.Request.Scheme)&text=@Model.Title"
+                   target="_blank" class="text-decoration-none me-3 fs-4 text-info">
+                    <i class="bi bi-twitter"></i>
+                </a>
+                <a href="https://www.linkedin.com/shareArticle?mini=true&url=@Url.Action("Details", "Events", new { id = Model.Id }, Context.Request.Scheme)&title=@Model.Title"
+                   target="_blank" class="text-decoration-none fs-4 text-primary">
+                    <i class="bi bi-linkedin"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    h2 {
+        color: #0d6efd; /* Bootstrap primary */
+    }
+
+    h5 {
+        color: #343a40;
+    }
+
+    .btn-secondary i {
+        margin-right: 5px;
+    }
+
+    .bi {
+        vertical-align: -.125em;
+    }
+
+    a.fs-4:hover {
+        color: #0a58ca !important; /* Darker hover for social icons */
+    }
+</style>

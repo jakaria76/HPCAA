@@ -1,0 +1,52 @@
+/* Background slideshow container */
+.background-slideshow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    z-index: -1; /* behind the form */
+}
+
+    /* Two background images fading alternately */
+    .background-slideshow::before,
+    .background-slideshow::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+        opacity: 0;
+        animation: fadeSlide 12s infinite;
+    }
+
+    /* First background image */
+    .background-slideshow::before {
+        background-image: url('/images/a1.jpg'); /* Change this to your image path */
+        animation-delay: 0s;
+    }
+
+    /* Second background image */
+    .background-slideshow::after {
+        background-image: url('/images/a2.jpg'); /* Change this to your image path */
+        animation-delay: 6s;
+    }
+
+/* Fade animation */
+@keyframes fadeSlide {
+    0%, 45% {
+        opacity: 1;
+    }
+
+    55%, 100% {
+        opacity: 0;
+    }
+}
+
+
+

@@ -1,0 +1,49 @@
+﻿@model IEnumerable<HPCAA.Models.Event>
+
+@{
+    ViewData["Title"] = "Upcoming Events";
+}
+
+<h2 class="mb-4 text-center fw-bold">Upcoming Events</h2>
+
+@if (!Model.Any())
+{
+    <p class="text-center">No events found.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        @foreach (var ev in Model)
+        {
+            <div class="col">
+                <div class="card shadow-sm h-100 text-center">
+                    @if (!string.IsNullOrEmpty(ev.ImageUrl))
+                    {
+                        <img src="@ev.ImageUrl" alt="@ev.Title" class="card-img-top event-img" />
+                    }
+                    else
+                    {
+                        <img src="~/images/default-event.png" alt="No image" class="card-img-top event-img" />
+                    }
+                    <div class="card-body p-2">
+                        <h6 class="card-title fw-bold mb-1">@ev.Title</h6>
+                        <p class="text-muted small mb-1">@ev.Date.ToString("MMM dd, yyyy") • @ev.Location</p>
+                        <a href="@Url.Action("Details", "Events", new { id = ev.Id })" class="btn btn-sm btn-primary">Details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+
+<style>
+    .event-img {
+        height: 120px;
+        object-fit: cover;
+    }
+
+    .card-title {
+        font-size: 0.95rem;
+    }
+</style>

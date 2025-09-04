@@ -1,0 +1,194 @@
+﻿@model HPCAA.ViewModels.HomeIndexViewModel
+
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<!-- Carousel Section -->
+<div class="container-fluid p-0">
+    <div id="homeCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            @if (Model.Sliders != null && Model.Sliders.Any())
+            {
+                int idx = 0;
+                foreach (var slider in Model.Sliders)
+                {
+                    <div class="carousel-item @(idx == 0 ? "active" : "")">
+                        <img src="@slider.ImageUrl" class="d-block w-100" alt="@slider.Title" style="height: 400px; object-fit: cover;" />
+                        <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-2">
+                            <h5>@slider.Title</h5>
+                            <p>@slider.Description</p>
+                        </div>
+                    </div>
+                    idx++;
+                }
+            }
+            else
+            {
+                <div class="carousel-item active">
+                    <img src="~/images/default-slider.jpg" class="d-block w-100" alt="Default Slide" style="height: 400px; object-fit: cover;" />
+                    <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-2">
+                        <h5>Welcome</h5>
+                        <p>Your slider images will appear here.</p>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#homeCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#homeCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+
+    <div class="custom-carousel-indicators text-center mt-2 mb-5">
+        @for (int i = 0; i < (Model.Sliders != null && Model.Sliders.Any() ? Model.Sliders.Count : 1); i++)
+        {
+            <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")"></button>
+        }
+    </div>
+</div>
+
+<!-- Upcoming Events Section -->
+<section class="container my-5 mb-2">
+    <h2 class="mb-4 text-center fw-bold">Upcoming Events</h2>
+    @if (Model.UpcomingEvents != null && Model.UpcomingEvents.Any())
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+            @foreach (var ev in Model.UpcomingEvents)
+            {
+                <div class="col">
+                    <div class="card shadow-sm h-100 text-center">
+                        <img src="@(string.IsNullOrEmpty(ev.ImageUrl) ? Url.Content("~/images/default-event.png") : ev.ImageUrl)" class="card-img-top event-img" alt="@ev.Title" />
+                        <div class="card-body p-2">
+                            <h6 class="card-title fw-bold mb-1">@ev.Title</h6>
+                            <p class="text-muted small mb-1">@ev.Date.ToString("MMM dd, yyyy") • @ev.Location</p>
+                            <a href="@Url.Action("Details", "Events", new { id = ev.Id })" class="btn btn-sm btn-primary">Details</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="text-center">No upcoming events available.</p>
+    }
+</section>
+
+<!-- FAQ Section -->
+<section class="container my-5">
+    <h2 class="mb-4 text-center fw-bold">Frequently Asked Questions</h2>
+
+    @if (Model.FAQs != null && Model.FAQs.Any())
+    {
+        <div class="list-group">
+            @for (int i = 0; i < Model.FAQs.Count; i++)
+            {
+                var faq = Model.FAQs[i];
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>@faq.Question</span>
+                    <button class="btn btn-sm btn-primary" type="button" onclick="toggleAnswer(@i)">Show Answer</button>
+                </div>
+                <div id="answer-@i" class="p-3 bg-light border mb-3" style="display: none;">
+                    @faq.Answer
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="text-center">No FAQs available.</p>
+    }
+</section>
+
+<!-- Footer -->
+<footer class="bg-dark text-white py-4 mt-5">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center">
+        <div>
+            &copy; @DateTime.Now.Year HPCAA. All rights reserved.
+        </div>
+        <div>
+            <a href="https://web.facebook.com/HPCAA2014" target="_blank" class="text-white fs-4 me-3">
+                <i class="bi bi-facebook"></i>
+            </a>
+        </div>
+    </div>
+</footer>
+
+<style>
+    footer a {
+        transition: color 0.3s ease;
+    }
+
+        footer a:hover {
+            color: #0d6efd; /* Bootstrap primary color on hover */
+            text-decoration: none;
+        }
+
+    .custom-carousel-indicators button {
+        background-color: #ccc;
+        border: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        margin: 0 6px;
+        opacity: 0.7;
+        transition: background-color 0.3s ease;
+    }
+
+        .custom-carousel-indicators button.active {
+            background-color: black;
+            opacity: 1;
+        }
+
+    .event-img {
+        height: 120px;
+        object-fit: cover;
+    }
+
+    .card-title {
+        font-size: 0.95rem;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // FAQ toggle
+        function toggleAnswer(index) {
+            var answerDiv = document.getElementById('answer-' + index);
+            if (answerDiv.style.display === 'none') {
+                answerDiv.style.display = 'block';
+            } else {
+                answerDiv.style.display = 'none';
+            }
+        }
+
+        // Carousel indicators
+        document.addEventListener('DOMContentLoaded', function () {
+            var carousel = document.querySelector('#homeCarousel');
+            var indicators = document.querySelectorAll('.custom-carousel-indicators button');
+            var bootstrapCarousel = bootstrap.Carousel.getInstance(carousel);
+            if (!bootstrapCarousel) {
+                bootstrapCarousel = new bootstrap.Carousel(carousel);
+            }
+            carousel.addEventListener('slid.bs.carousel', function (e) {
+                var index = e.to;
+                indicators.forEach((btn, i) => {
+                    btn.classList.toggle('active', i === index);
+                });
+            });
+            indicators.forEach((btn, i) => {
+                btn.addEventListener('click', () => {
+                    bootstrapCarousel.to(i);
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,190 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using HPCAA.Models
+@using Microsoft.EntityFrameworkCore
+@inject UserManager<AppUser> UserManager
+@inject SignInManager<AppUser> SignInManager
+@inject HPCAA.Data.AppDbContext DbContext
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - HPCAA</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/HPCAA.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/custom.css" asp-append-version="true" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</head>
+<body>
+    <div class="page-wrapper">
+
+        <!-- Navbar -->
+        <header>
+            <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-0">
+                <div class="container-fluid">
+                    <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">HPCAA</a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="collapse navbar-collapse justify-content-between" id="mainNavbar">
+                        <ul class="navbar-nav flex-grow-1">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                            </li>
+
+                            @if (SignInManager.IsSignedIn(User))
+                            {
+                                var user = await UserManager.GetUserAsync(User);
+                                var roles = await UserManager.GetRolesAsync(user);
+
+                                if (roles.Contains("Admin"))
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                                    </li>
+                                }
+                            }
+                        </ul>
+
+                        <partial name="_LoginPartial" />
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Notice Bar -->
+            <div class="notice-bar" aria-label="Site Notices">
+                <div class="notice-text">
+                    @* Fetch top 5 notices dynamically *@
+                    @{
+                        var notices = await DbContext.Notices
+                        .OrderByDescending(n => n.Date)
+                        .Take(5)
+                        .ToListAsync();
+                        if (notices.Any())
+                        {
+                            foreach (var notice in notices)
+                            {
+                                <span>📢 @notice.Date.ToString("MMM dd, yyyy") — @notice.Title &nbsp;&nbsp;&nbsp;</span>
+                            }
+                        }
+                        else
+                        {
+                            <span>No notices available.</span>
+                        }
+                    }
+                </div>
+            </div>
+        </header>
+
+        @if (SignInManager.IsSignedIn(User))
+        {
+            var user = await UserManager.GetUserAsync(User);
+            var roles = await UserManager.GetRolesAsync(user);
+
+            <!-- Sidebar Toggle -->
+            <div id="sidebarToggle" title="Toggle Sidebar" role="button" tabindex="0">☰</div>
+
+            <!-- Sidebar -->
+            <aside class="sidebar d-flex flex-column" id="sidebar" style="height: calc(100vh - 90px);">
+                <h4 class="p-3">Dashboard</h4>
+                <a asp-controller="Home" asp-action="Index" class="d-block p-2 @(IsActive("Home"))">🏠 Dashboard</a>
+                <a asp-controller="Events" asp-action="Index" class="d-block p-2 @(IsActive("Events"))">📅 Events</a>
+                <a asp-controller="Gallery" asp-action="Index" class="d-block p-2 @(IsActive("Gallery"))">🖼️ Gallery</a>
+                <a asp-controller="Notices" asp-action="Index" class="d-block p-2 @(IsActive("Notices"))">📢 Notices</a>
+                <a asp-controller="Profile" asp-action="Index" class="d-block p-2 @(IsActive("Profile"))">🙍‍♂️ My Profile</a>
+                @* Admin Panel link for Admin users only *@
+                @if (roles.Contains("Admin"))
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="d-block p-2 @(IsActive("Admin"))">🛠️ Admin Panel</a>
+                }
+
+                <!-- Logout Button -->
+                <button type="button" class="btn btn-danger mt-auto mx-3 mb-3" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </aside>
+        }
+
+        <!-- Main Content -->
+        <main role="main" class="py-3 main-content" id="mainContent">
+            @RenderBody()
+        </main>
+
+        <!-- Footer -->
+        <footer class="border-top footer text-muted mt-4 text-center py-2">
+            <div>&copy; 2025 - HPCAA - <a asp-controller="Home" asp-action="Privacy">Privacy</a></div>
+        </footer>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-danger">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="logoutModalLabel"><i class="bi bi-exclamation-triangle-fill me-2"></i> Confirm Logout</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to logout?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-danger">Logout</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        const pageWrapper = document.querySelector('.page-wrapper');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebarState = localStorage.getItem('sidebarVisible');
+            if (sidebarState === 'true') {
+                sidebar.classList.add('show');
+                pageWrapper.classList.add('shifted-all');
+            } else {
+                sidebar.classList.remove('show');
+                pageWrapper.classList.remove('shifted-all');
+            }
+        });
+
+        toggleBtn.addEventListener('click', () => {
+            const isVisible = sidebar.classList.toggle('show');
+            pageWrapper.classList.toggle('shifted-all');
+            localStorage.setItem('sidebarVisible', isVisible);
+        });
+
+        toggleBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleBtn.click();
+            }
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+
+    @functions {
+        private string IsActive(string controllerName) =>
+        ViewContext.RouteData.Values["controller"]?.ToString() == controllerName ? "active" : "";
+    }
+
+</body>
+</html>
