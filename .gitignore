@@ -1,11 +1,19 @@
-# Visual Studio files
-.vs/
-*.user
-*.suo
-
-# Build folders
+﻿# build artifacts
 bin/
 obj/
-
-# Others
-*.log
+# IDE
+.vscode/
+.idea/
+.vs/
+# OS/editor junk
+*.user
+*.swp
+# data/uploads/backups
+*.db
+wwwroot/uploads/
+Migrations.SqlServer.bak/
+# node
+node_modules/
+# env files (if you ever use)
+.env
+.env.*

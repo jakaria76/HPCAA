@@ -5,21 +5,31 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 🔹 1. Connection string
-var connectionString = builder.Configuration.GetConnectionString("default");
+// 1) Connection string from appsettings ("DefaultConnection")
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
-// 🔹 2. Add DbContext
+// (optional) পুরনো DateTime ম্যাপিংে সমস্যা হলে এই লাইনটি আনকমেন্ট করুন
+// AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
+// 2) DbContext: PostgreSQL + retry on transient errors
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    options.UseNpgsql(connectionString, npgsql =>
+    {
+        npgsql.EnableRetryOnFailure(
+            maxRetryCount: 5,
+            maxRetryDelay: TimeSpan.FromSeconds(10),
+            errorCodesToAdd: null
+        );
+    })
+);
 
-// 🔹 3. Add Identity
+// 3) Identity
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 {
-    // Password requirements (easy for testing)
     options.Password.RequiredUniqueChars = 0;
     options.Password.RequireUppercase = false;
     options.Password.RequireLowercase = false;
-    options.Password.RequiredLength = 4; // better to use minimum 4
+    options.Password.RequiredLength = 4;
     options.Password.RequireNonAlphanumeric = false;
 })
 .AddEntityFrameworkStores<AppDbContext>()
@@ -31,19 +41,21 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
-
-// 🔹 4. Add MVC support
+// 4) MVC
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// ✅ Apply migrations, then seed
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-    await RoleSeeder.SeedRolesAsync(services);
+    var db = services.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();              // create/update DB & Identity tables
+    await RoleSeeder.SeedRolesAsync(services);     // seed roles
 }
 
-
-// 🔹 5. Middleware pipeline
+// 5) Middleware
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -52,14 +64,13 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
-
 app.UseRouting();
-
-app.UseAuthentication(); // 🔐 Identity middleware
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}"
+);
 
 app.Run();
